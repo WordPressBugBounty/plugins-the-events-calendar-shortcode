@@ -5,7 +5,7 @@ Tags: shortcode, event, the events calendar, events, calendar
 Requires at least: 6.3
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 4.1.1
+Stable tag: 4.2.0
 License: GPL2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -235,6 +235,17 @@ The [pro version of the plugin](https://eventcalendarnewsletter.com/the-events-c
 
 == Changelog ==
 
+= v4.2.0 - 2026-12-08 =
+
+##### New Features
+
++ The welcome page now shows the steps for the editors and page builders active on your site, checks for upcoming events, and includes a shortcode builder with a copy button and a live preview.
+
+##### Security Fixes
+
++ Additional checks on the usage tracking and email opt-in notices.
+
+
 = v4.1.1 - 2026-11-26 =
 
 ##### Bug Fixes
@@ -310,14 +321,3 @@ The [pro version of the plugin](https://eventcalendarnewsletter.com/the-events-c
 ##### New Features
 
 + Adds a block for Elementor! Easily add your events to any page or post using the Elementor page builder.
-
-
-= v2.8.5 - 2024-02-23 =
-
-##### Bug Fixes
-
-+ Fixing the Order and Order By options not saving in the block
-
-##### Updates and Enhancements
-
-+ Optional opt-in tracking notice added

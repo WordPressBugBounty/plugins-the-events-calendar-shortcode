@@ -3,7 +3,7 @@
  * Plugin Name: The Events Calendar Shortcode & Block
  * Plugin URI: https://eventcalendarnewsletter.com/the-events-calendar-shortcode/
  * Description: List your events from The Events Calendar anywhere, with a shortcode, a block, or an Elementor, Bricks, Divi or WPBakery element.
- * Version: 4.1.1
+ * Version: 4.2.0
  * Author: Event Calendar Newsletter
  * Author URI: https://eventcalendarnewsletter.com/the-events-calendar-shortcode
  * Contributors: brianhogg
@@ -135,7 +135,7 @@ if ( ! function_exists( 'tecs_image_url' ) ) {
 if ( ! class_exists( 'Events_Calendar_Shortcode' ) ) {
     class Events_Calendar_Shortcode {
 
-        const VERSION = '4.1.1';
+        const VERSION = '4.2.0';
 
         private $admin_page = null;
 

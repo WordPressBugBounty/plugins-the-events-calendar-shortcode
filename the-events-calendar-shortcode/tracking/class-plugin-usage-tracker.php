@@ -799,19 +799,18 @@ if ( ! class_exists( 'TECS_Plugin_Usage_Tracker' ) ) {
          * @since 1.0.0
          */
         public function optin_notice() {
-            // Check for plugin args
-            if ( isset( $_GET['plugin'] ) && isset( $_GET['plugin_action'] ) ) {
-                $plugin = sanitize_text_field( $_GET['plugin'] );
-                $action = sanitize_text_field( $_GET['plugin_action'] );
+            // Only an administrator's answer to this plugin's notice, from its nonced link, is recorded.
+            if ( isset( $_GET['plugin'], $_GET['plugin_action'] ) && $_GET['plugin'] === $this->plugin_name && current_user_can( 'manage_options' ) ) {
+                check_admin_referer( 'wisdom_optin_' . $this->plugin_name, 'wisdom_nonce' );
 
-                if ( $action == 'yes' ) {
-                    $this->set_is_tracking_allowed( true, $plugin );
+                if ( 'yes' === $_GET['plugin_action'] ) {
+                    $this->set_is_tracking_allowed( true, $this->plugin_name );
                     // Run this straightaway
                     add_action( 'admin_init', [ $this, 'force_tracking' ] );
                 } else {
-                    $this->set_is_tracking_allowed( false, $plugin );
+                    $this->set_is_tracking_allowed( false, $this->plugin_name );
                 }
-                $this->update_block_notice( $plugin );
+                $this->update_block_notice( $this->plugin_name );
             }
 
             // Is it time to display the notification?
@@ -866,12 +865,12 @@ if ( ! class_exists( 'TECS_Plugin_Usage_Tracker' ) ) {
                 }
                 // Start from the current URL without answers to earlier notices, so an answer
                 // given for another plugin is not carried into this plugin's links.
-                $base_url = remove_query_arg( [ 'plugin', 'plugin_action', 'marketing', 'marketing_optin' ] );
-                $url_yes = add_query_arg( $yes_args, $base_url );
-                $url_no = add_query_arg( [
+                $base_url = remove_query_arg( [ 'plugin', 'plugin_action', 'marketing', 'marketing_optin', 'wisdom_nonce' ] );
+                $url_yes = wp_nonce_url( add_query_arg( $yes_args, $base_url ), 'wisdom_optin_' . $this->plugin_name, 'wisdom_nonce' );
+                $url_no = wp_nonce_url( add_query_arg( [
                     'plugin' => $this->plugin_name,
                     'plugin_action' => 'no',
-                ], $base_url );
+                ], $base_url ), 'wisdom_optin_' . $this->plugin_name, 'wisdom_nonce' );
 
                 // Decide on notice text
                 if ( $this->marketing != 1 ) {
@@ -909,10 +908,16 @@ if ( ! class_exists( 'TECS_Plugin_Usage_Tracker' ) ) {
          * @since 1.0.0
          */
         public function marketing_notice() {
+            if ( ! current_user_can( 'manage_options' ) ) {
+                return;
+            }
+
             // Check if user has opted in to marketing
-            // Only the notice for this plugin records its answer, and only an explicit "yes" is consent.
+            // Only the notice for this plugin records its answer, from its nonced link, and only an explicit "yes" is consent.
             if ( isset( $_GET['marketing_optin'], $_GET['plugin'] ) ) {
                 if ( $_GET['plugin'] === $this->plugin_name ) {
+                    check_admin_referer( 'wisdom_marketing_' . $this->plugin_name, 'wisdom_nonce' );
+
                     $consented = 'yes' === $_GET['marketing_optin'];
                     $this->set_can_collect_email( $consented, $this->plugin_name );
 
@@ -940,15 +945,15 @@ if ( ! class_exists( 'TECS_Plugin_Usage_Tracker' ) ) {
                 $plugin = $this->plugin_data();
                 $plugin_name = $plugin['Name'];
 
-                $base_url = remove_query_arg( [ 'plugin', 'plugin_action', 'marketing', 'marketing_optin' ] );
-                $url_yes = add_query_arg( [
+                $base_url = remove_query_arg( [ 'plugin', 'plugin_action', 'marketing', 'marketing_optin', 'wisdom_nonce' ] );
+                $url_yes = wp_nonce_url( add_query_arg( [
                     'plugin' => $this->plugin_name,
                     'marketing_optin' => 'yes',
-                ], $base_url );
-                $url_no = add_query_arg( [
+                ], $base_url ), 'wisdom_marketing_' . $this->plugin_name, 'wisdom_nonce' );
+                $url_no = wp_nonce_url( add_query_arg( [
                     'plugin' => $this->plugin_name,
                     'marketing_optin' => 'no',
-                ], $base_url );
+                ], $base_url ), 'wisdom_marketing_' . $this->plugin_name, 'wisdom_nonce' );
 
                 $marketing_text = __( 'Would you like occasional emails with tips, new features and special offers, including discounts on our Pro plugins?', 'the-events-calendar-shortcode' );
                 $marketing_text = apply_filters( 'wisdom_marketing_text_' . esc_attr( $this->plugin_name ), $marketing_text ); ?>
